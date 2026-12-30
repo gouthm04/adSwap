@@ -1,0 +1,14 @@
+/* Styles for the full-page audio manager. Base styles come from popup.css. */
+body {
+    width: auto;
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+.track-list {
+    max-height: 260px;
+}
+
+main .hint {
+    text-align: center;
+}

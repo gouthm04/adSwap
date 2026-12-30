@@ -2,18 +2,65 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>adSwap</title>
+    <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-    <h1>adSwap</h1>
-    <p>Mute Spotify during detected interruptions</p>
+    <header class="header">
+        <div class="brand">
+            <img class="brand-mark" src="icons/logo.svg" alt="adSwap logo">
+            <div>
+                <h1>adSwap</h1>
+                <p class="brand-sub">Swap Spotify ads for your own audio</p>
+            </div>
+        </div>
+        <label class="switch" title="Enable adSwap">
+            <input type="checkbox" id="enabled">
+            <span class="slider"></span>
+        </label>
+    </header>
 
-    <label><input type="checkbox" id="enabled">Enable AdSwap</label>
-    <p id="status">AdSwap is enabled</p>
+    <main>
+        <section class="card">
+            <div class="row">
+                <span class="label">Extension</span>
+                <span id="enabledState" class="pill pill-off">Off</span>
+            </div>
+            <div class="row">
+                <span class="label">Spotify tab</span>
+                <span id="tabState" class="pill pill-off">Not found</span>
+            </div>
+            <div class="row">
+                <span class="label">Ad detected</span>
+                <span id="adState" class="pill pill-off">No</span>
+            </div>
+            <div class="row">
+                <span class="label">Replacement audio</span>
+                <span id="audioState" class="pill pill-off">Stopped</span>
+            </div>
+        </section>
 
-    <button id="playAudio">Play</button>
-    <button id="stopAudio">Pause</button>
+        <section class="card now-playing">
+            <p class="label">Now playing on Spotify</p>
+            <p id="trackTitle" class="track">—</p>
+            <p id="playbackState" class="sub">Open Spotify Web Player</p>
+        </section>
+
+        <section class="card">
+            <p class="label">Replacement audio</p>
+            <div class="controls">
+                <button id="manageAudio" class="btn btn-primary">Manage audio</button>
+            </div>
+            <div class="controls">
+                <button id="playAudio" class="btn">Play</button>
+                <button id="stopAudio" class="btn">Stop</button>
+            </div>
+            <p id="currentTrack" class="track-current">No track playing</p>
+            <p class="hint">Upload tracks and pick the play order in Manage audio. The chosen audio plays during ads when enabled.</p>
+        </section>
+    </main>
+
+    <footer class="footer">adSwap v0.1.0</footer>
 
     <script src="./popup.js"></script>
 </body>

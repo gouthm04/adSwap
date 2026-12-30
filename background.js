@@ -1,6 +1,7 @@
 
 let adTabId = null;
 let adSwapMutedTabId = null;
+let replacementPlaying = false;
 
 async function ensureOffscreenDocument() {
     const activeContexts = await chrome.runtime.getContexts({
@@ -102,8 +103,13 @@ async function restoreSpotifyTab() {
 
 let transitionQueue = Promise.resolve();
 
-chrome.runtime.onMessage.addListener((message) => {
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     console.log("[adSwap background] Received message:", message);
+
+    if (message.action === "GET_STATE") {
+        sendResponse({ playing: replacementPlaying });
+        return;
+    }
 
     // Keep the rest of your listener unchanged.
     if (message.target === "offscreen") {
@@ -122,9 +128,11 @@ chrome.runtime.onMessage.addListener((message) => {
             if (message.action === "PLAY_AUDIO") {
                 await muteSpotifyTab();
                 await controlAudio("PLAY_AUDIO");
+                replacementPlaying = true;
             } else {
                 console.log("[adSwap background] Processing STOP_AUDIO");
                 await controlAudio("STOP_AUDIO");
+                replacementPlaying = false;
                 await restoreSpotifyTab();
             }
         })

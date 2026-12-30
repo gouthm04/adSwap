@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>adSwap - Replacement audio</title>
+    <link rel="stylesheet" href="popup.css">
+    <link rel="stylesheet" href="audio.css">
+</head>
+<body>
+    <header class="header">
+        <div class="brand">
+            <img class="brand-mark" src="icons/logo.svg" alt="adSwap logo">
+            <div>
+                <h1>Replacement audio</h1>
+                <p class="brand-sub">Upload tracks and choose the play order</p>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="card">
+            <p class="label">Your audio files</p>
+            <div class="controls">
+                <label class="btn btn-primary upload-btn" for="audioFiles">Upload audio</label>
+                <input type="file" id="audioFiles" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus" multiple hidden>
+            </div>
+
+            <div class="order-row">
+                <span class="label">Play order</span>
+                <div class="segmented">
+                    <label>
+                        <input type="radio" name="playOrder" value="orderly" checked>
+                        <span>Orderly</span>
+                    </label>
+                    <label>
+                        <input type="radio" name="playOrder" value="random">
+                        <span>Random</span>
+                    </label>
+                </div>
+            </div>
+
+            <ul id="trackList" class="track-list"></ul>
+            <p id="trackEmpty" class="hint">No uploads yet. The built-in track plays instead.</p>
+        </section>
+
+        <p class="hint">Files stay in this browser only. Close this tab when you are done.</p>
+    </main>
+
+    <script src="./audioStore.js"></script>
+    <script src="./audio.js"></script>
+</body>
+</html>
