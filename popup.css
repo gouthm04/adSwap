@@ -242,6 +242,12 @@ main {
     text-overflow: ellipsis;
 }
 
+.track-size {
+    flex-shrink: 0;
+    font-size: 11px;
+    color: #7f7f7f;
+}
+
 .track-remove {
     border: none;
     background: transparent;
@@ -262,11 +268,22 @@ main {
     color: #1ed760;
 }
 
-.footer {
-    padding: 8px 16px 12px;
-    text-align: center;
-    font-size: 11px;
-    color: #6f6f6f;
+.upload-status {
+    margin: 10px 0 0;
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+.upload-status:empty {
+    display: none;
+}
+
+.upload-status-ok {
+    color: #1ed760;
+}
+
+.upload-status-warn {
+    color: #ffb347;
 }
 
 /* Toggle switch */

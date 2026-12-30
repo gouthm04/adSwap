@@ -8,17 +8,39 @@ let queueRunning = false;
 
 console.log("[adSwap offscreen] Audio player ready");
 
+// This page has no chrome.storage. Ask the background worker instead.
+function sendToBackground(message) {
+    try {
+        chrome.runtime.sendMessage(Object.assign({ target: "background" }, message))
+            .catch(() => {});
+    } catch (error) {
+        console.error("[adSwap offscreen] Message failed:", error);
+    }
+}
+
 async function getPlayOrder() {
     try {
-        const settings = await chrome.storage.local.get({ playOrder: "orderly" });
-        return settings.playOrder === "random" ? "random" : "orderly";
+        const response = await chrome.runtime.sendMessage({
+            target: "background",
+            action: "GET_PLAY_ORDER"
+        });
+
+        return response && response.playOrder === "random" ? "random" : "orderly";
     } catch (error) {
         return "orderly";
     }
 }
 
 function setCurrentTrack(name) {
-    chrome.storage.local.set({ currentTrack: name }).catch(() => {});
+    sendToBackground({ action: "SET_CURRENT_TRACK", name: name });
+}
+
+function reportStarted() {
+    sendToBackground({ action: "AUDIO_STARTED" });
+}
+
+function reportFailed() {
+    sendToBackground({ action: "AUDIO_FAILED" });
 }
 
 function releaseObjectUrl() {
@@ -69,6 +91,11 @@ async function playNext() {
     }
 
     const order = await getPlayOrder();
+
+    if (!queueRunning) {
+        return;
+    }
+
     const track = pickTrack(tracks, order);
 
     if (track) {
@@ -87,6 +114,7 @@ async function playNext() {
 
     try {
         await player.play();
+        reportStarted();
     } catch (error) {
         console.error("[adSwap offscreen] Playback failed:", error);
 
@@ -94,10 +122,18 @@ async function playNext() {
         if (track && queueRunning) {
             releaseObjectUrl();
             player.src = DEFAULT_SRC;
+            player.currentTime = 0;
             setCurrentTrack(DEFAULT_NAME);
-            player.play().catch((fallbackError) => {
+
+            try {
+                await player.play();
+                reportStarted();
+            } catch (fallbackError) {
                 console.error("[adSwap offscreen] Fallback failed:", fallbackError);
-            });
+                reportFailed();
+            }
+        } else {
+            reportFailed();
         }
     }
 }
@@ -115,9 +151,16 @@ player.addEventListener("ended", () => {
     }
 });
 
-chrome.runtime.onMessage.addListener((message) => {
-    // Only handle commands forwarded by background.js.
-    if (message.target !== "offscreen") {
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    // Only handle commands sent by the background worker.
+    if (!message || message.target !== "offscreen") {
+        return;
+    }
+
+    if (message.action === "GET_PLAYING") {
+        sendResponse({
+            playing: queueRunning && !player.paused && !player.ended
+        });
         return;
     }
 
